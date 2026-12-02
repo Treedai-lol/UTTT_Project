@@ -8,6 +8,7 @@ from __future__ import annotations
 from math import floor
 from bitboard import BitBoard
 from bitboard import SmallBoard
+import utils
 class Board():
     def __init__(self, raw: list)->None:
         self.bs = BitBoard(raw[0:81])
@@ -33,7 +34,7 @@ class Board():
     def PrintBoard(self,mode=0)->None: #print board function
         if mode==0:
             self.bs.printbitboard()
-            self.wonboards.printbitboard()
+            ##self.wonboards.printbitboard()
             print(self.sb,end=" ")
             print(self.player)
         if mode==1:
@@ -80,7 +81,15 @@ class Board():
             return 3
         return 0
     def GetMoves(self) ->int:
-        return self.bs.getmoves(self.sb)
+        if self.sb!=9:
+            return self.bs.getmoves(self.sb)
+        moves = 0
+        for i in range(9):
+            if (self.wonboards.o^self.wonboards.x)&(1<<i)!=(1<<i):
+                moves^=(self.bs.getmoves(i))
+        return moves
+        
+
 def BoardInit(flavor=0) ->Board:
     if flavor==0:
         raw =  [0,0,0,0,0,0,0,0,0,
@@ -94,8 +103,8 @@ def BoardInit(flavor=0) ->Board:
                 0,0,0,0,0,0,0,0,0]
         extra = [0,0,0,0,0,0,0,0,0,9,1]
     if flavor==1:
-        raw =  [1,1,1,1,1,1,1,1,1,
-                2,2,2,2,2,2,2,2,2,
+        raw =  [1,1,1,0,0,0,0,0,0,
+                2,2,2,0,0,0,0,0,0,
                 1,1,1,1,1,1,1,1,1,
                 2,2,2,2,2,2,2,2,2,
                 0,0,0,0,0,0,0,0,0,
@@ -103,7 +112,7 @@ def BoardInit(flavor=0) ->Board:
                 1,1,1,1,1,1,1,1,1,
                 2,2,2,2,2,2,2,2,2,
                 1,1,1,1,1,1,1,1,1]
-        extra = [1,2,1,2,0,2,1,2,1,4,1]
+        extra = [1,2,1,2,0,2,1,2,1,9,1]
     if flavor==2:
         raw =  [0,0,0,0,0,0,0,0,0,
                 0,0,0,0,0,0,0,0,0,
@@ -116,13 +125,13 @@ def BoardInit(flavor=0) ->Board:
                 0,0,0,0,0,0,0,0,0]
         extra = [0,0,0,0,0,0,0,0,0,4,1]
     if flavor==3:
-        raw =  [1,0,1,
+        raw =  [1,1,0,
                 0,0,0,
                 0,0,0,
+                0,0,0,0,0,0,0,0,0,
+                0,0,0,0,0,0,0,0,0,
+                0,0,0,0,0,0,0,0,0,
                 2,2,0,0,0,0,0,0,0,
-                0,0,0,0,0,0,0,0,0,
-                0,0,0,0,0,0,0,0,0,
-                0,0,0,0,0,0,0,0,0,
                 0,0,0,0,0,0,0,0,0,
                 0,0,0,0,0,0,0,0,0,
                 0,0,0,0,0,0,0,0,0,
@@ -132,12 +141,9 @@ def BoardInit(flavor=0) ->Board:
     board = Board(raw)
     return board
 def main():
-    board = BoardInit()
-    for i in [1,2,4,8]:
-        nb = board.copy()
-        nb.MakeMove(i)
-        nb.PrintBoard()
+    board = BoardInit(1)
     board.PrintBoard()
+    print(utils.GetIndex(board.GetMoves()))
     
 if __name__ == '__main__':
     main()

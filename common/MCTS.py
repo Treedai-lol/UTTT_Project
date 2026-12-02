@@ -75,7 +75,7 @@ class MCTSNode():
         self.wins+=winner
         if self.parent:
             self.parent.backpropagate(winner)
-def mcts_search(root_board = BoardInit(), time=0.5):
+def mcts_search(root_board = BoardInit(), time=0.5,exp=1.4):
     t1 = perf_counter()
     t2 = perf_counter()
     if(root_board.player==1):
@@ -86,18 +86,18 @@ def mcts_search(root_board = BoardInit(), time=0.5):
     while (t2-t1)<time:
         node = root
         while node.is_fully_expanded() and node.board.GameFinished()==0:
-            node = node.best_child()
+            node = node.best_child(exp)
 
         if not node.is_fully_expanded() and node.board.GameFinished()==0:
             node = node.expand()
-        
-        if node.board.GameFinished():
-            if node.board.GameFinished()==1:
-                winner = 1.0
-            if node.board.GameFinished()==2:
-                winner = 0.0
-            if node.board.GameFinished()==3:
-                winner = 0.5   
+
+        n = node.board.GameFinished()
+        if n==1:
+            winner = 1.0
+        elif n==2:
+            winner = 0.0
+        elif n==3:
+            winner = 0.5   
         else:    
             winner = node.rollout()
         
@@ -126,8 +126,8 @@ def ChooseRolloutMove(moves:int,type=0)->int:
 
 def main():
     board = BoardInit()
-    #print(mcts_search(board,1).bit_length()-1)
-    cProfile.run('mcts_search()',None,'tottime')
+    print(mcts_search(board,1).bit_length()-1)
+    #cProfile.run('mcts_search()',None,'tottime')
 if __name__ == '__main__':
     t1 = perf_counter()
     main()

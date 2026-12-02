@@ -1,8 +1,9 @@
+import cProfile
 import math
 import random
 from time import perf_counter
-from lib import Board
-from lib import BoardInit
+from lib import Board,BoardInit
+from eval import Eval
 # For MCTS: 0 stands for not yet determined, 1 is o win, 2 is x win, 3 is draw
 # For the backpropogation, 0.5 is a draw and 1 is o win, 0 is x win
 
@@ -14,7 +15,7 @@ class MCTSNode():
         self.board = board
         self.parent = parent
         self.move = move
-        self.player = player # 1 FOR O, 2 FOR X
+        self.player = player
         self.children = []
         self.visits = 0.0
         self.wins = 0.0
@@ -22,16 +23,17 @@ class MCTSNode():
     
     def getinfo(self):
         for i in self.children:
-            print(i.move,end=" ")
+            print(i.move.bit_length()-1,end=" ")
             print(i.visits,end=" ")
             print(i.wins)
         print(self.visits)
         print(self.wins)
     def is_fully_expanded(self):
-        return len(self.untried_moves) == 0
+        return self.untried_moves == 0
     
     def expand(self):
-        move = self.untried_moves.pop()
+        move = self.untried_moves&-self.untried_moves
+        self.untried_moves&=self.untried_moves-1
         new_board = self.board.copy()
         new_board.MakeMove(move)
 
@@ -43,7 +45,6 @@ class MCTSNode():
         for child in self.children:
             if child.visits == 0:
                 return child
-
         def ucb(child):
             if self.player==2:
                 winlocal = child.wins
@@ -56,24 +57,19 @@ class MCTSNode():
         return max(self.children, key=ucb)
     
     def rollout(self)->int: #uses random moves to finish the game, 1,2,3
-        board = self.board.copy()
-        while True:
-            moves = board.GetMoves()
-            if moves==[]:
-                return 0.5
-            move = ChooseRolloutMove(moves)
-            board.MakeMove(move)
-            if board.GameFinished()==1:
-                return 1.0
-            if board.GameFinished()==2:
-                return 0.0
+        ev = Eval(self.board)
+        if ev>1:
+            return 1
+        if ev<-1:
+            return -1
+        return Eval(self.board)
             
     def backpropagate(self, winner):
         self.visits += 1
         self.wins+=winner
         if self.parent:
             self.parent.backpropagate(winner)
-def mcts_search(root_board, time=1):
+def mcts_search(root_board = BoardInit(), time=0.5,exp=1.4):
     t1 = perf_counter()
     t2 = perf_counter()
     if(root_board.player==1):
@@ -84,18 +80,18 @@ def mcts_search(root_board, time=1):
     while (t2-t1)<time:
         node = root
         while node.is_fully_expanded() and node.board.GameFinished()==0:
-            node = node.best_child()
+            node = node.best_child(exp)
 
         if not node.is_fully_expanded() and node.board.GameFinished()==0:
             node = node.expand()
-        
-        if node.board.GameFinished():
-            if node.board.GameFinished()==1:
-                winner = 1.0
-            if node.board.GameFinished()==2:
-                winner = 0.0
-            if node.board.GameFinished()==3:
-                winner = 0.5   
+
+        n = node.board.GameFinished()
+        if n==1:
+            winner = 1.0
+        elif n==2:
+            winner = 0.0
+        elif n==3:
+            winner = 0.5   
         else:    
             winner = node.rollout()
         
@@ -103,13 +99,29 @@ def mcts_search(root_board, time=1):
         t2 = perf_counter()
     best = max(root.children, key=lambda c: c.visits)
     #root.getinfo()
+    #print(root.visits)
     return best.move
-def ChooseRolloutMove(moves:list)->int:
-    return random.choice(moves) 
+def ChooseRolloutMove(moves:int,type=0)->int:
+    if type==0:
+        total = moves.bit_count()
+        target = random.randint(1,total)
+        for i in range(target-1):
+            moves&=moves-1
+        return moves&-moves
+    weight = []
+    for i in moves:
+        if i%9==4: #center
+            weight.append(5)
+        elif i%9==0 or i%9==2 or i%9==6 or i%9==8: #corner
+            weight.append(3)
+        else: #edge
+            weight.append(2)
+    return random.choices(moves,weights=weight)[0]
 
 def main():
     board = BoardInit()
-    print(mcts_search(board,1))
+    print(mcts_search(board,1).bit_length()-1)
+    #cProfile.run('mcts_search()',None,'tottime')
 if __name__ == '__main__':
     t1 = perf_counter()
     main()
