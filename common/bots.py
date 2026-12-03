@@ -27,14 +27,20 @@ def minimax(board:Board, depth:int, alpha:int=-INF, beta:int=INF, color:int=1) -
     color = 1 for player 1 (O) and -1 for player 2 (X).
     """
     result = board.GameFinished()
-    if result == 1:
-        return 100000 + depth if color == 1 else -100000 - depth
-    if result == 2:
-        return -100000 - depth if color == 1 else 100000 + depth
-    if result == 3:
+    if result==1:
+        if color==1:
+            return 100000 + depth  
+        else:
+            return -100000 - depth
+    if result==2:
+        if color==1:
+            return -100000 - depth 
+        else:
+            return 100000 + depth
+    if result==3:
         return 0
-    if depth == 0:
-        return color * Eval(board)
+    if depth==0:
+        return color*Eval(board)
 
     best_score = -INF
     moves = board.GetMoves()
@@ -76,6 +82,16 @@ def minimax_move(board:Board, depth:int, alpha:int=-INF, beta:int=INF):
         moves ^= move
 
     return best_move
+
+
+def evaluate_board(board: Board, depth: int, alpha: int = -INF, beta: int = INF) -> int:
+
+
+    if board.player==1:
+        color = 1
+    else:
+        color = -1
+    return color*minimax(board, depth, alpha, beta, color)
 
 
 def main():

@@ -4,6 +4,7 @@ import random
 from time import perf_counter
 from lib import Board,BoardInit
 from eval import Eval
+from bots import evaluate_board
 # For MCTS: 0 stands for not yet determined, 1 is o win, 2 is x win, 3 is draw
 # For the backpropogation, 0.5 is a draw and 1 is o win, 0 is x win
 
@@ -56,20 +57,21 @@ class MCTSNode():
 
         return max(self.children, key=ucb)
     
-    def rollout(self)->int: #uses random moves to finish the game, 1,2,3
-        ev = Eval(self.board)
+    def rollout(self,d:int)->int: #uses random moves to finish the game, 1,2,3
+        ev = evaluate_board(self.board,d)
+        print(ev)
         if ev>1:
             return 1
         if ev<-1:
             return -1
-        return Eval(self.board)
+        return ev
             
     def backpropagate(self, winner):
         self.visits += 1
         self.wins+=winner
         if self.parent:
             self.parent.backpropagate(winner)
-def mcts_search(root_board = BoardInit(), time=0.5,exp=0.5):
+def mcts_search(root_board = BoardInit(), time=0.5,exp=0.5,eptd=3):
     t1 = perf_counter()
     t2 = perf_counter()
     if(root_board.player==1):
@@ -93,7 +95,7 @@ def mcts_search(root_board = BoardInit(), time=0.5,exp=0.5):
         elif n==3:
             winner = 0.5   
         else:    
-            winner = node.rollout()
+            winner = node.rollout(eptd)
         
         node.backpropagate(winner)
         t2 = perf_counter()

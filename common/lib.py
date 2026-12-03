@@ -136,7 +136,7 @@ def BoardInit(flavor=0) ->Board:
                 0,0,0,0,0,0,0,0,0,
                 0,0,0,0,0,0,0,0,0,
                 0,0,0,0,0,0,0,0,0]
-        extra = [0,0,0,0,0,0,0,0,0,0,1]
+        extra = [0,0,0,0,0,0,0,0,0,9,1]
     raw.extend(extra)
     board = Board(raw)
     return board

@@ -103,7 +103,7 @@ def CMonteMini(func1:callable,func2:callable,games:int,time1:int,dep2:int)->list
                 result[2]+=1
                 break
     return result
-def CMonteMonte(func1:callable,func2:callable,games:int,time1:int,time2:int,exp1:int,exp2:int)->list:
+def CMonteMonte(func1:callable,func2:callable,games:int,time1:int,time2:int,eptd1)->list:
     result = [0,0,0]#func1 win, func2 win, draw
     for i in range(games):
         #print(i+1)
@@ -112,9 +112,9 @@ def CMonteMonte(func1:callable,func2:callable,games:int,time1:int,time2:int,exp1
             #board.PrintBoard()
             o = board.player
             if o==1:
-                move = func1(board,time=time1,exp=exp1)
+                move = func1(board,time=time1,eptd=eptd1)
             if o==2:
-                move = func2(board,time=time2,exp=exp2)
+                move = func2(board,time=time2)
             board.MakeMove(move)
             g = board.GameFinished()
             if g==1:
@@ -133,9 +133,9 @@ def CMonteMonte(func1:callable,func2:callable,games:int,time1:int,time2:int,exp1
             #board.PrintBoard()
             o = board.player
             if o==1:
-                move = func2(board,time=time2,exp=exp2)
+                move = func2(board,time=time2)
             if o==2:
-                move = func1(board,time=time1,exp=exp1)
+                move = func1(board,time=time1,eptd=eptd1)
             board.MakeMove(move)
             g = board.GameFinished()
             if g==1:
@@ -149,24 +149,10 @@ def CMonteMonte(func1:callable,func2:callable,games:int,time1:int,time2:int,exp1
                 break
     return result
 def main():
-    for t1 in [0.002,0.004,0.008,0.016,0.032,0.064,0.128,0.256,0.512]:
-        print(CMonteMonte(MCTS,MCTS,50,t1,t1/2,0.5,0.5))
-    print("p1 done")
-    print(CMonteMini(MCTS,M,50,0.512,3))
-    print(CMonteMini(MCTS,M,50,1.024,3))
-    print(CMonteMini(MCTS,M,50,0.512,4))
-    print(CMonteMini(MCTS,M,50,1.024,4))
-    print(CMonteMini(MCTS,M,50,0.512,5))
-    print("p2 done")
-    print(CMonteMonte(MCTS,MCTSEPT,50,0.256,0.256,0.5,0.5))
-    print(CMonteMonte(MCTS,MCTSEPT,50,0.512,0.512,0.5,0.5))
-    print(CMonteMonte(MCTS,MCTSEPT,50,1.024,1.024,0.5,0.5))
-    print("p3 done")
-    for t1 in [0.256,0.512,1.024]:
-        for d in [3,4,5]:
-            print(t1)
-            print(d)
-            print(CMonteMini(MCTSEPT,M,50,t1,d))
+    print("a")
+    while True:
+
+        print(CMonteMonte(MCTSEPT,MCTS,1,0.256,0.256,5))
 if __name__ == '__main__':
     t1 = perf_counter()
     main()
