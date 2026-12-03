@@ -149,38 +149,67 @@ def CMonteMonte(func1:callable,func2:callable,games:int,time1:int,time2:int,exp1
                 break
     return result
 def main():
-    
-    #print(CMonteMini(MCTS,M,50,0.256,1)) 
-    """[100, 0, 0]
-    [63, 26, 11]
-    [48, 40, 12]
-    [20, 60, 20]"""
-    #print(CMonteMini(MCTS,M,50,0.256,2)) 
-    #print(CMonteMini(MCTS,M,50,0.256,3)) 
-    #print(CMonteMini(MCTS,M,50,0.256,4)) 
-    #print(CMonteMini(MCTS,M,50,0.256,5)) #[24, 66, 10]
-    #print(CMonteMini(MCTS,M,50,1.024,5)) #[37, 44, 19]
-    #print(CMonteMini(MCTS,M,50,1.024,6)) #[27, 52, 21]
-    for t1 in [1,2,3,4]:
-        for t2 in [1,2,3,4]:
-            if t2>t1:
-                print(t1)
-                print(t2)
-                print(CMiniMini(M,M,50,t1,t2))
-    
-    pass
-
+    for t1 in [0.002,0.004,0.008,0.016,0.032,0.064,0.128,0.256,0.512]:
+        print(CMonteMonte(MCTS,MCTS,50,t1,t1/2,0.5,0.5))
+    print("p1 done")
+    print(CMonteMini(MCTS,M,50,0.512,3))
+    print(CMonteMini(MCTS,M,50,1.024,3))
+    print(CMonteMini(MCTS,M,50,0.512,4))
+    print(CMonteMini(MCTS,M,50,1.024,4))
+    print(CMonteMini(MCTS,M,50,0.512,5))
+    print("p2 done")
+    print(CMonteMonte(MCTS,MCTSEPT,50,0.256,0.256,0.5,0.5))
+    print(CMonteMonte(MCTS,MCTSEPT,50,0.512,0.512,0.5,0.5))
+    print(CMonteMonte(MCTS,MCTSEPT,50,1.024,1.024,0.5,0.5))
+    print("p3 done")
+    for t1 in [0.256,0.512,1.024]:
+        for d in [3,4,5]:
+            print(t1)
+            print(d)
+            print(CMonteMini(MCTSEPT,M,50,t1,d))
 if __name__ == '__main__':
     t1 = perf_counter()
     main()
     t2 = perf_counter()
     print(t2 - t1)
-"""0.512
+    """[66, 17, 17]
+[73, 20, 7]
+[62, 20, 18]
+[49, 33, 18]
+[57, 30, 13]
+[59, 22, 19]
+[50, 22, 28]
+[62, 19, 19]
+[56, 19, 25]
+p1 done
+[78, 11, 11]
+[85, 7, 8]
+[62, 15, 23]
+[68, 7, 25]
+[56, 29, 15]
+p2 done
+[50, 15, 35]
+[42, 20, 38]
+[60, 20, 20]
+p3 done
+0.256
+3
+[43, 8, 49]
+0.256
+4
+[12, 47, 41]
+0.256
+5
+[32, 48, 20]
+0.512
+3
+[7, 29, 64]
+0.512
+4
+[45, 43, 12]
+0.512
+5
+[75, 25, 0]
 1.024
-[11, 56, 33]
-1.024
-2.048
-[13, 50, 37]
-2.048
-4.096
-[12, 42, 46]"""
+3
+[64, 36, 0]"""

@@ -69,7 +69,7 @@ class MCTSNode():
         self.wins+=winner
         if self.parent:
             self.parent.backpropagate(winner)
-def mcts_search(root_board = BoardInit(), time=0.5,exp=1.4):
+def mcts_search(root_board = BoardInit(), time=0.5,exp=0.5):
     t1 = perf_counter()
     t2 = perf_counter()
     if(root_board.player==1):
