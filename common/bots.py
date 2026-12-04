@@ -7,7 +7,7 @@ from time import perf_counter
 import random
 INF = 1000000
 
-def RandomMover(board:Board,depth:int):
+def RandomMover(board:Board,depth=1):
     moves = board.GetMoves()
     total = moves.bit_count()
     target = random.randint(1,total)
@@ -85,8 +85,6 @@ def minimax_move(board:Board, depth:int, alpha:int=-INF, beta:int=INF):
 
 
 def evaluate_board(board: Board, depth: int, alpha: int = -INF, beta: int = INF) -> int:
-
-
     if board.player==1:
         color = 1
     else:

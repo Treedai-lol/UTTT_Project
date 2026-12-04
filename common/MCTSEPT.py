@@ -59,12 +59,11 @@ class MCTSNode():
     
     def rollout(self,d:int)->int: #uses random moves to finish the game, 1,2,3
         ev = evaluate_board(self.board,d)
-        print(ev)
         if ev>1:
-            return 1
+            return 1.0
         if ev<-1:
-            return -1
-        return ev
+            return 0.0
+        return (ev+1)/2
             
     def backpropagate(self, winner):
         self.visits += 1
